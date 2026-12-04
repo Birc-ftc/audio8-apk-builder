@@ -13,11 +13,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Sadece android klasörünü çek (Model dosyaları hariç)
+      - name: Sadece android klasörünü indir
         run: |
-          GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --filter=blob:none --sparse https://huggingface.co/litert-community/Audio8-TTS-Realistic-0.6b repo
-          cd repo
-          git sparse-checkout set android
+          python3 -m venv .venv
+          .venv/bin/pip install -q huggingface_hub
+          .venv/bin/hf download litert-community/Audio8-TTS-Realistic-0.6b --include "android/*" --local-dir repo
 
       - name: Debug APK Derle
         working-directory: repo/android
