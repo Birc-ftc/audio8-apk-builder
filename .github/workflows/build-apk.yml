@@ -1,0 +1,30 @@
+name: Build Audio8-TTS Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: JDK 17 Kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Sadece android klasörünü çek (Model dosyaları hariç)
+        run: |
+          GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --filter=blob:none --sparse https://huggingface.co/litert-community/Audio8-TTS-Realistic-0.6b repo
+          cd repo
+          git sparse-checkout set android
+
+      - name: Debug APK Derle
+        working-directory: repo/android
+        run: sh gradlew :app:assembleDebug
+
+      - name: APK Dosyasını Artifact Olarak Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Audio8-TTS-Realistic-APK
+          path: repo/android/app/build/outputs/apk/debug/app-debug.apk
